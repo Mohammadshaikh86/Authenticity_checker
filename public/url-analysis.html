@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReviewAuth - AI-Powered Review Analyzer</title>
+    <link rel="stylesheet" href="css/nullfake-style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/firebase-auth-check.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <img src="logo.svg" alt="ReviewAuth Logo" class="brand-logo">
+                <span class="brand-text">ReviewAuth</span>
+            </div>
+            <div class="nav-actions">
+                <span id="userEmail" class="user-email"></span>
+                <button id="logoutBtn" class="logout-btn" onclick="handleLogout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="hero-section">
+            <div class="container">
+                <div class="hero-content">
+                    <div class="logo-section">
+                        <div class="main-logo">
+                            <img src="logo.svg" alt="ReviewAuth Logo" class="logo-icon-large-img">
+                            <h1 class="logo-title">ReviewAuth</h1>
+                        </div>
+                        <div class="ai-badge-hero">
+                            <span class="ai-icon">✨</span>
+                            <span>Powered by Gemini AI</span>
+                        </div>
+                    </div>
+                    
+                    <p class="hero-description">
+                        AI-powered review analyzer. Easily detect fake, AI-generated or suspicious reviews and get a trust score for any product. 
+                        Supports products from Amazon, Flipkart, eBay, Walmart, and more.
+                    </p>
+
+                    <div class="search-container">
+                        <form id="urlAnalysisForm" class="search-form">
+                            <div class="input-group">
+                                <input 
+                                    type="url" 
+                                    id="productURL" 
+                                    name="productURL" 
+                                    placeholder="Enter Product URL (Amazon, Flipkart, eBay, etc.)" 
+                                    class="url-input"
+                                    required
+                                >
+                                <button type="submit" class="analyze-btn">
+                                    <span class="btn-text">Analyze Reviews</span>
+                                    <span class="btn-loader" style="display: none;">🔄</span>
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <div class="platform-info">
+                            <span class="platform-text">Supports:</span>
+                            <div class="platform-logos">
+                                <span class="platform-logo">Amazon</span>
+                                <span class="platform-logo">Flipkart</span>
+                                <span class="platform-logo">eBay</span>
+                                <span class="platform-logo">Walmart</span>
+                                <span class="platform-logo">Target</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="loading-section" style="display: none;">
+            <div class="container">
+                <div class="loading-content">
+                    <div class="loading-spinner"></div>
+                    <h3 class="loading-title">Analyzing Product Reviews</h3>
+                    <p id="loadingStatus" class="loading-status">Fetching product information...</p>
+                    <div class="progress-indicators">
+                        <div class="progress-step active" id="step1">
+                            <span class="step-number">1</span>
+                            <span class="step-label">Fetching Product</span>
+                        </div>
+                        <div class="progress-step" id="step2">
+                            <span class="step-number">2</span>
+                            <span class="step-label">Extracting Reviews</span>
+                        </div>
+                        <div class="progress-step" id="step3">
+                            <span class="step-number">3</span>
+                            <span class="step-label">AI Analysis</span>
+                        </div>
+                        <div class="progress-step" id="step4">
+                            <span class="step-number">4</span>
+                            <span class="step-label">Generating Report</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Results -->
+        <div id="analysisResults" class="results-section" style="display: none;">
+            <div class="container">
+                <!-- AI Analysis Badge -->
+                <div class="ai-analysis-indicator">
+                    <span class="ai-icon">🤖</span>
+                    <span>Analysis powered by Gemini AI</span>
+                </div>
+
+                <!-- Product Card -->
+                <div class="product-overview">
+                    <div class="product-image-container">
+                        <img id="productImage" src="" alt="Product" class="product-img">
+                    </div>
+                    <div class="product-info">
+                        <h2 id="productTitle" class="product-title">Product Title</h2>
+                        <div class="product-details">
+                            <span id="productPrice" class="product-price">$0.00</span>
+                            <span id="productRating" class="product-rating">⭐ 0.0</span>
+                            <span id="productPlatform" class="product-platform">Platform</span>
+                        </div>
+                        <p id="productDescription" class="product-description"></p>
+                    </div>
+                </div>
+
+                <!-- Trust Score -->
+                <div class="trust-score-section">
+                    <div class="trust-score-card">
+                        <div class="score-circle">
+                            <span id="overallScore" class="score-number">0</span>
+                            <span class="score-suffix">%</span>
+                        </div>
+                        <div class="score-info">
+                            <h3 class="score-title">Trust Score</h3>
+                            <p id="overallAssessment" class="score-description">Calculating...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Grid -->
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span id="totalReviewsCount" class="stat-number">0</span>
+                        <span class="stat-label">Total Reviews</span>
+                    </div>
+                    <div class="stat-item authentic">
+                        <span id="authenticCount" class="stat-number">0</span>
+                        <span class="stat-label">Authentic</span>
+                    </div>
+                    <div class="stat-item suspicious">
+                        <span id="suspiciousCount" class="stat-number">0</span>
+                        <span class="stat-label">Suspicious</span>
+                    </div>
+                    <div class="stat-item fake">
+                        <span id="fakeCount" class="stat-number">0</span>
+                        <span class="stat-label">Likely Fake</span>
+                    </div>
+                </div>
+
+                <!-- Distribution Chart -->
+                <div class="distribution-section">
+                    <h3 class="section-title">Review Distribution</h3>
+                    <div class="chart-container">
+                        <div class="chart-bar">
+                            <div class="bar-authentic" id="authenticBar" style="width: 0%"></div>
+                            <div class="bar-suspicious" id="suspiciousBar" style="width: 0%"></div>
+                            <div class="bar-fake" id="fakeBar" style="width: 0%"></div>
+                        </div>
+                        <div class="chart-legend">
+                            <div class="legend-item authentic">
+                                <span class="legend-color"></span>
+                                <span>Authentic (<span id="authenticPercent">0</span>%)</span>
+                            </div>
+                            <div class="legend-item suspicious">
+                                <span class="legend-color"></span>
+                                <span>Suspicious (<span id="suspiciousPercent">0</span>%)</span>
+                            </div>
+                            <div class="legend-item fake">
+                                <span class="legend-color"></span>
+                                <span>Fake (<span id="fakePercent">0</span>%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Individual Reviews -->
+                <div class="reviews-section">
+                    <div class="reviews-header">
+                        <h3 class="section-title">Individual Review Analysis</h3>
+                        <select id="reviewFilter" class="filter-select">
+                            <option value="all">All Reviews</option>
+                            <option value="authentic">Authentic Only</option>
+                            <option value="suspicious">Suspicious Only</option>
+                            <option value="fake">Fake Only</option>
+                        </select>
+                    </div>
+                    
+                    <div id="reviewsList" class="reviews-list">
+                        <!-- Reviews will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button id="downloadReport" class="btn btn-secondary">
+                        <span>📊</span>
+                        Download Report
+                    </button>
+                    <button id="saveToDatabase" class="btn btn-primary">
+                        <span>💾</span>
+                        Save Analysis
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="error-section" style="display: none;">
+            <div class="container">
+                <div class="error-content">
+                    <div class="error-icon">❌</div>
+                    <h3 class="error-title">Analysis Failed</h3>
+                    <p id="errorMessage" class="error-message">Something went wrong</p>
+                    <div class="error-actions">
+                        <button id="retryAnalysis" class="btn btn-primary">
+                            <span>🔄</span>
+                            Try Again
+                        </button>
+                        <button id="contactSupport" class="btn btn-secondary">
+                            <span>📞</span>
+                            Contact Support
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <span class="footer-logo">
+                        <img src="logo.svg" alt="ReviewAuth Logo" class="footer-logo-img">
+                        ReviewAuth
+                    </span>
+                    <span class="footer-text">Built with Gemini AI</span>
+                </div>
+                <div class="footer-links">
+                    <a href="#" class="footer-link">Privacy</a>
+                    <a href="#" class="footer-link">Terms</a>
+                    <a href="#" class="footer-link">GitHub</a>
+                    <a href="#" class="footer-link">Contact</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/nullfake-analysis.js"></script>
+</body>
+</html>
+                        
+                        <div class="platform-info">
+                            <span class="platform-text">Supports:</span>
+                            <div class="platform-logos">
+                                <span class="platform-logo">Amazon</span>
+                                <span class="platform-logo">Flipkart</span>
+                                <span class="platform-logo">eBay</span>
+                                <span class="platform-logo">Walmart</span>
+                                <span class="platform-logo">Target</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="loading-section" style="display: none;">
+            <div class="container">
+                <div class="loading-content">
+                    <div class="loading-spinner"></div>
+                    <h3 class="loading-title">Analyzing Product Reviews</h3>
+                    <p id="loadingStatus" class="loading-status">Fetching product information...</p>
+                    <div class="progress-indicators">
+                        <div class="progress-step active" id="step1">
+                            <span class="step-number">1</span>
+                            <span class="step-label">Fetching Product</span>
+                        </div>
+                        <div class="progress-step" id="step2">
+                            <span class="step-number">2</span>
+                            <span class="step-label">Extracting Reviews</span>
+                        </div>
+                        <div class="progress-step" id="step3">
+                            <span class="step-number">3</span>
+                            <span class="step-label">AI Analysis</span>
+                        </div>
+                        <div class="progress-step" id="step4">
+                            <span class="step-number">4</span>
+                            <span class="step-label">Generating Report</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Results -->
+        <div id="analysisResults" class="results-section" style="display: none;">
+            <div class="container">
+                <!-- AI Analysis Badge -->
+                <div class="ai-analysis-indicator">
+                    <span class="ai-icon">🤖</span>
+                    <span>Analysis powered by Gemini AI</span>
+                </div>
+
+                <!-- Product Card -->
+                <div class="product-overview">
+                    <div class="product-image-container">
+                        <img id="productImage" src="" alt="Product" class="product-img">
+                    </div>
+                    <div class="product-info">
+                        <h2 id="productTitle" class="product-title">Product Title</h2>
+                        <div class="product-details">
+                            <span id="productPrice" class="product-price">$0.00</span>
+                            <span id="productRating" class="product-rating">⭐ 0.0</span>
+                            <span id="productPlatform" class="product-platform">Platform</span>
+                        </div>
+                        <p id="productDescription" class="product-description"></p>
+                    </div>
+                </div>
+
+                <!-- Trust Score -->
+                <div class="trust-score-section">
+                    <div class="trust-score-card">
+                        <div class="score-circle">
+                            <span id="overallScore" class="score-number">0</span>
+                            <span class="score-suffix">%</span>
+                        </div>
+                        <div class="score-info">
+                            <h3 class="score-title">Trust Score</h3>
+                            <p id="overallAssessment" class="score-description">Calculating...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Grid -->
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span id="totalReviewsCount" class="stat-number">0</span>
+                        <span class="stat-label">Total Reviews</span>
+                    </div>
+                    <div class="stat-item authentic">
+                        <span id="authenticCount" class="stat-number">0</span>
+                        <span class="stat-label">Authentic</span>
+                    </div>
+                    <div class="stat-item suspicious">
+                        <span id="suspiciousCount" class="stat-number">0</span>
+                        <span class="stat-label">Suspicious</span>
+                    </div>
+                    <div class="stat-item fake">
+                        <span id="fakeCount" class="stat-number">0</span>
+                        <span class="stat-label">Likely Fake</span>
+                    </div>
+                </div>
+
+                <!-- Distribution Chart -->
+                <div class="distribution-section">
+                    <h3 class="section-title">Review Distribution</h3>
+                    <div class="chart-container">
+                        <div class="chart-bar">
+                            <div class="bar-authentic" id="authenticBar" style="width: 0%"></div>
+                            <div class="bar-suspicious" id="suspiciousBar" style="width: 0%"></div>
+                            <div class="bar-fake" id="fakeBar" style="width: 0%"></div>
+                        </div>
+                        <div class="chart-legend">
+                            <div class="legend-item authentic">
+                                <span class="legend-color"></span>
+                                <span>Authentic (<span id="authenticPercent">0</span>%)</span>
+                            </div>
+                            <div class="legend-item suspicious">
+                                <span class="legend-color"></span>
+                                <span>Suspicious (<span id="suspiciousPercent">0</span>%)</span>
+                            </div>
+                            <div class="legend-item fake">
+                                <span class="legend-color"></span>
+                                <span>Fake (<span id="fakePercent">0</span>%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Individual Reviews -->
+                <div class="reviews-section">
+                    <div class="reviews-header">
+                        <h3 class="section-title">Individual Review Analysis</h3>
+                        <select id="reviewFilter" class="filter-select">
+                            <option value="all">All Reviews</option>
+                            <option value="authentic">Authentic Only</option>
+                            <option value="suspicious">Suspicious Only</option>
+                            <option value="fake">Fake Only</option>
+                        </select>
+                    </div>
+                    
+                    <div id="reviewsList" class="reviews-list">
+                        <!-- Reviews will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button id="downloadReport" class="btn btn-secondary">
+                        <span>📊</span>
+                        Download Report
+                    </button>
+                    <button id="saveToDatabase" class="btn btn-primary">
+                        <span>💾</span>
+                        Save Analysis
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="error-section" style="display: none;">
+            <div class="container">
+                <div class="error-content">
+                    <div class="error-icon">❌</div>
+                    <h3 class="error-title">Analysis Failed</h3>
+                    <p id="errorMessage" class="error-message">Something went wrong</p>
+                    <div class="error-actions">
+                        <button id="retryAnalysis" class="btn btn-primary">
+                            <span>🔄</span>
+                            Try Again
+                        </button>
+                        <button id="contactSupport" class="btn btn-secondary">
+                            <span>📞</span>
+                            Contact Support
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+
+
+    <script src="js/nullfake-analysis.js"></script>
+</body>
+</html>
+
+                <!-- Loading State -->
+                <div id="loadingState" class="loading-state" style="display: none;">
+                    <div class="loading-animation">
+                        <div class="spinner-large"></div>
+                        <h3>Analyzing Product Reviews</h3>
+                        <p id="loadingStatus">Fetching product information...</p>
+                        <div class="progress-steps">
+                            <div class="step active" id="step1">1. Fetching Product</div>
+                            <div class="step" id="step2">2. Extracting Reviews</div>
+                            <div class="step" id="step3">3. NLP Analysis</div>
+                            <div class="step" id="step4">4. Generating Report</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analysis Results -->
+                <div id="analysisResults" class="analysis-results" style="display: none;">
+                    <!-- Product Information -->
+                    <div class="product-card">
+                        <div class="product-header">
+                            <img id="productImage" src="" alt="Product Image" class="product-image">
+                            <div class="product-details">
+                                <h2 id="productTitle">Product Title</h2>
+                                <div class="product-meta">
+                                    <span class="product-price" id="productPrice">$0.00</span>
+                                    <span class="product-rating" id="productRating">⭐ 0.0</span>
+                                    <span class="product-platform" id="productPlatform">Platform</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics Overview -->
+                    <div class="statistics-overview">
+                        <h2>Review Authenticity Analysis</h2>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <span class="stat-number" id="totalReviewsCount">0</span>
+                                <span class="stat-label">Total Reviews</span>
+                            </div>
+                            <div class="stat-card authentic">
+                                <span class="stat-number" id="authenticCount">0</span>
+                                <span class="stat-label">Authentic</span>
+                            </div>
+                            <div class="stat-card suspicious">
+                                <span class="stat-number" id="suspiciousCount">0</span>
+                                <span class="stat-label">Suspicious</span>
+                            </div>
+                            <div class="stat-card fake">
+                                <span class="stat-number" id="fakeCount">0</span>
+                                <span class="stat-label">Likely Fake</span>
+                            </div>
+                        </div>
+                        
+                        <div class="overall-score">
+                            <div class="score-circle-large">
+                                <span id="overallScore">0</span>%
+                            </div>
+                            <div class="score-info">
+                                <h3>Overall Authenticity Score</h3>
+                                <p id="overallAssessment">Calculating...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Authenticity Distribution Chart -->
+                    <div class="distribution-chart">
+                        <h3>Authenticity Distribution</h3>
+                        <div class="chart-container">
+                            <div class="chart-bar">
+                                <div class="bar-segment authentic" id="authenticBar" style="width: 0%"></div>
+                                <div class="bar-segment suspicious" id="suspiciousBar" style="width: 0%"></div>
+                                <div class="bar-segment fake" id="fakeBar" style="width: 0%"></div>
+                            </div>
+                            <div class="chart-labels">
+                                <span class="label authentic">Authentic (<span id="authenticPercent">0</span>%)</span>
+                                <span class="label suspicious">Suspicious (<span id="suspiciousPercent">0</span>%)</span>
+                                <span class="label fake">Fake (<span id="fakePercent">0</span>%)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Individual Reviews -->
+                    <div class="reviews-analysis">
+                        <div class="reviews-header">
+                            <h2>Individual Review Analysis</h2>
+                            <div class="filter-controls">
+                                <select id="reviewFilter">
+                                    <option value="all">All Reviews</option>
+                                    <option value="authentic">Authentic Only</option>
+                                    <option value="suspicious">Suspicious Only</option>
+                                    <option value="fake">Fake Only</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div id="reviewsList" class="reviews-list">
+                            <!-- Reviews will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Download Report -->
+                    <div class="report-actions">
+                        <button id="downloadReport" class="btn btn-secondary">
+                            📊 Download Analysis Report
+                        </button>
+                        <button id="saveToDatabase" class="btn btn-primary">
+                            💾 Save Analysis to Database
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Error State -->
+                <div id="errorState" class="error-state" style="display: none;">
+                    <div class="error-content">
+                        <h3>❌ Analysis Failed</h3>
+                        <p id="errorMessage">Something went wrong</p>
+                        <div class="error-actions">
+                            <button id="retryAnalysis" class="btn btn-primary">🔄 Try Again</button>
+                            <button id="contactSupport" class="btn btn-secondary">📞 Contact Support</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 ReviewAuth. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/url-analysis.js"></script>
+</body>
+</html>
