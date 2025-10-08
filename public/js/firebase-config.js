@@ -273,7 +273,8 @@ async function saveAnalysisToFirestore(analysisData) {
         // Metadata
         timestamp: firebase.firestore.FieldValue.serverTimestamp(),
         createdAt: new Date().toISOString(),
-        geminiPowered: analysisData.geminiPowered || false,
+        geminiPowered: !!(analysisData.geminiAnalysis && Object.keys(analysisData.geminiAnalysis).length > 0),
+        geminiModel: analysisData.metadata?.model || 'gemini-2.0-flash-exp',
         analysisVersion: '2.0'
     };
     
@@ -281,6 +282,8 @@ async function saveAnalysisToFirestore(analysisData) {
         productName: analysisDoc.productName,
         trustScore: analysisDoc.trustScore,
         totalReviews: analysisDoc.totalReviews,
+        geminiPowered: analysisDoc.geminiPowered,
+        geminiModel: analysisDoc.geminiModel,
         reviewsCount: analysisDoc.reviews.length
     });
     
