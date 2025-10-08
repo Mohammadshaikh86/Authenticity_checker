@@ -115,6 +115,7 @@
          * Time Complexity: O(1)
          */
         const userEmailElement = document.getElementById('userEmail');
+        const sidebarEmailElement = document.getElementById('sidebarUserEmail');
         
         if (userEmailElement) {
             /**
@@ -130,6 +131,16 @@
              */
             if (user.emailVerified) {
                 userEmailElement.title = 'Email verified ✓';
+            }
+        }
+
+        // Update sidebar user email
+        if (sidebarEmailElement) {
+            const displayText = user.displayName || user.email;
+            sidebarEmailElement.textContent = displayText;
+            
+            if (user.emailVerified) {
+                sidebarEmailElement.title = 'Email verified ✓';
             }
         }
     }

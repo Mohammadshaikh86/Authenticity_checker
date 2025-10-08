@@ -337,29 +337,60 @@ async function getUserAnalyses() {
         throw new Error('User must be authenticated');
     }
     
-    /**
-     * DSA CONCEPT: Indexed Query
-     * Firestore uses B-tree index for userId
-     * Returns results in O(log n) search time
-     */
-    const snapshot = await db.collection('analyses')
-        .where('userId', '==', user.uid)
-        .orderBy('timestamp', 'desc')
-        .get();
+    console.log('📥 Fetching analyses for user:', user.uid);
     
-    /**
-     * DSA CONCEPT: Array Map Transformation
-     * Convert Firestore documents to JavaScript objects
-     * Time Complexity: O(k) where k = number of documents
-     */
-    const analyses = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-    }));
-    
-    console.log(`📊 Retrieved ${analyses.length} saved analyses`);
-    
-    return analyses;
+    try {
+        /**
+         * DSA CONCEPT: Indexed Query
+         * Firestore uses B-tree index for userId
+         * Returns results in O(log n) search time
+         */
+        const snapshot = await db.collection('analyses')
+            .where('userId', '==', user.uid)
+            .orderBy('createdAt', 'desc')  // Use createdAt instead of timestamp
+            .get();
+        
+        /**
+         * DSA CONCEPT: Array Map Transformation
+         * Convert Firestore documents to JavaScript objects
+         * Time Complexity: O(k) where k = number of documents
+         */
+        const analyses = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+        }));
+        
+        console.log(`📊 Retrieved ${analyses.length} saved analyses`);
+        
+        // Log first analysis for debugging
+        if (analyses.length > 0) {
+            console.log('Sample analysis:', {
+                id: analyses[0].id,
+                productName: analyses[0].productName,
+                trustScore: analyses[0].trustScore,
+                createdAt: analyses[0].createdAt
+            });
+        }
+        
+        return analyses;
+    } catch (error) {
+        console.error('❌ Error fetching analyses:', error);
+        console.error('Error details:', error.message);
+        
+        // If orderBy fails, try without ordering
+        console.log('Retrying without orderBy...');
+        const snapshot = await db.collection('analyses')
+            .where('userId', '==', user.uid)
+            .get();
+        
+        const analyses = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data()
+        }));
+        
+        console.log(`📊 Retrieved ${analyses.length} analyses (unordered)`);
+        return analyses;
+    }
 }
 
 /**

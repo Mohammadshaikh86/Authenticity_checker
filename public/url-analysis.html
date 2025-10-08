@@ -17,15 +17,64 @@
 <body>
     <nav class="navbar">
         <div class="nav-container">
-            <div class="nav-brand">
+            <!-- Hamburger Menu Button (Left) -->
+            <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMenu()">
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+            </button>
+
+            <!-- Website Name (Center) -->
+            <div class="nav-brand-center">
                 <img src="logo.svg" alt="ReviewAuth Logo" class="brand-logo">
                 <span class="brand-text">ReviewAuth</span>
             </div>
-            <div class="nav-actions">
-                <span id="userEmail" class="user-email"></span>
-                <button id="logoutBtn" class="logout-btn" onclick="handleLogout()">Logout</button>
+
+            <!-- Empty div for flex spacing (Right) -->
+            <div class="nav-spacer"></div>
+        </div>
+
+        <!-- Sidebar Menu -->
+        <div class="sidebar-menu" id="sidebarMenu">
+            <div class="sidebar-header">
+                <h3>Menu</h3>
+                <button class="close-btn" onclick="toggleMenu()">✕</button>
+            </div>
+            <div class="sidebar-content">
+                <div class="user-info">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-details">
+                        <span class="user-label">Logged in as</span>
+                        <span id="sidebarUserEmail" class="user-email-sidebar"></span>
+                    </div>
+                </div>
+                <div class="menu-divider"></div>
+                <nav class="menu-items">
+                    <a href="url-analysis.html" class="menu-item active">
+                        <span class="menu-icon">🏠</span>
+                        <span>Home</span>
+                    </a>
+                    <a href="my-analyses.html" class="menu-item">
+                        <span class="menu-icon">📊</span>
+                        <span>My Analyses</span>
+                    </a>
+                    <a href="#" class="menu-item">
+                        <span class="menu-icon">⚙️</span>
+                        <span>Settings</span>
+                    </a>
+                </nav>
+            </div>
+            <!-- Sidebar Footer with Logout -->
+            <div class="sidebar-footer">
+                <button class="logout-btn-sidebar" onclick="handleLogout()">
+                    <span class="menu-icon">🚪</span>
+                    <span>Logout</span>
+                </button>
             </div>
         </div>
+
+        <!-- Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleMenu()"></div>
     </nav>
 
     <main class="main-content">

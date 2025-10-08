@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Analyses - ReviewAuth</title>
+    <link rel="stylesheet" href="css/nullfake-style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/firebase-auth-check.js"></script>
+    
+    <!-- Advanced Search - AVL Tree & Sliding Window -->
+    <script src="js/advanced-search.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Hamburger Menu Button (Left) -->
+            <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMenu()">
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+            </button>
+
+            <!-- Website Name (Center) -->
+            <div class="nav-brand-center">
+                <img src="logo.svg" alt="ReviewAuth Logo" class="brand-logo">
+                <span class="brand-text">ReviewAuth</span>
+            </div>
+
+            <!-- Empty div for flex spacing (Right) -->
+            <div class="nav-spacer"></div>
+        </div>
+
+        <!-- Sidebar Menu -->
+        <div class="sidebar-menu" id="sidebarMenu">
+            <div class="sidebar-header">
+                <h3>Menu</h3>
+                <button class="close-btn" onclick="toggleMenu()">✕</button>
+            </div>
+            <div class="sidebar-content">
+                <div class="user-info">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-details">
+                        <span class="user-label">Logged in as</span>
+                        <span id="sidebarUserEmail" class="user-email-sidebar"></span>
+                    </div>
+                </div>
+                <div class="menu-divider"></div>
+                <nav class="menu-items">
+                    <a href="url-analysis.html" class="menu-item">
+                        <span class="menu-icon">🏠</span>
+                        <span>Home</span>
+                    </a>
+                    <a href="my-analyses.html" class="menu-item active">
+                        <span class="menu-icon">📊</span>
+                        <span>My Analyses</span>
+                    </a>
+                    <a href="#" class="menu-item">
+                        <span class="menu-icon">⚙️</span>
+                        <span>Settings</span>
+                    </a>
+                </nav>
+            </div>
+            <!-- Sidebar Footer with Logout -->
+            <div class="sidebar-footer">
+                <button class="logout-btn-sidebar" onclick="handleLogout()">
+                    <span class="menu-icon">🚪</span>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleMenu()"></div>
+    </nav>
+
+    <main class="main-content">
+        <div class="dashboard-container">
+            <div class="dashboard-header">
+                <div class="header-content">
+                    <h1 class="dashboard-title">📊 My Analyses</h1>
+                    <p class="dashboard-subtitle">View and manage all your saved product analyses</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-primary" onclick="window.location.href='url-analysis.html'">
+                        <span>➕</span>
+                        <span>New Analysis</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-info">
+                        <div class="stat-label">Total Analyses</div>
+                        <div class="stat-value" id="totalAnalyses">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <div class="stat-label">Trustworthy Products</div>
+                        <div class="stat-value" id="trustworthyCount">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-info">
+                        <div class="stat-label">Suspicious Products</div>
+                        <div class="stat-value" id="suspiciousCount">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⭐</div>
+                    <div class="stat-info">
+                        <div class="stat-label">Avg Trust Score</div>
+                        <div class="stat-value" id="avgTrustScore">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters-section">
+                <div class="filter-group">
+                    <label for="sortFilter">Sort by:</label>
+                    <select id="sortFilter" class="filter-select" onchange="sortAnalyses()">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="highest">Highest Score</option>
+                        <option value="lowest">Lowest Score</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="verdictFilter">Filter by:</label>
+                    <select id="verdictFilter" class="filter-select" onchange="filterAnalyses()">
+                        <option value="all">All Products</option>
+                        <option value="TRUSTWORTHY">Trustworthy</option>
+                        <option value="SUSPICIOUS">Suspicious</option>
+                        <option value="UNRELIABLE">Unreliable</option>
+                    </select>
+                </div>
+                <div class="filter-group" style="max-width: 150px;">
+                    <label for="minTrustScore">Min Score:</label>
+                    <input type="number" id="minTrustScore" class="filter-input" placeholder="0" min="0" max="100" oninput="filterAnalyses()">
+                </div>
+                <div class="filter-group" style="max-width: 150px;">
+                    <label for="maxTrustScore">Max Score:</label>
+                    <input type="number" id="maxTrustScore" class="filter-input" placeholder="100" min="0" max="100" oninput="filterAnalyses()">
+                </div>
+                <div class="search-group">
+                    <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search products (Sliding Window)..." oninput="searchAnalyses()">
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingAnalyses" class="loading-state" style="display: none;">
+                <div class="loading-spinner"></div>
+                <p>Loading your analyses...</p>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <div class="empty-icon">📭</div>
+                <h3>No Analyses Yet</h3>
+                <p>Start analyzing products to see them here!</p>
+                <button class="btn-primary" onclick="window.location.href='url-analysis.html'">
+                    Analyze Your First Product
+                </button>
+            </div>
+
+            <!-- Analyses Grid -->
+            <div id="analysesGrid" class="analyses-grid">
+                <!-- Analysis cards will be inserted here dynamically -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>🗑️ Delete Analysis?</h3>
+            <p>Are you sure you want to delete this analysis? This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn-danger" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Details Modal -->
+    <div id="detailsModal" class="modal" style="display: none;">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>📊 Analysis Details</h3>
+                <button class="close-btn" onclick="closeDetailsModal()">✕</button>
+            </div>
+            <div id="detailsContent" class="modal-body">
+                <!-- Details will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="js/my-analyses.js"></script>
+</body>
+</html>

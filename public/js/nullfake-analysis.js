@@ -20,6 +20,25 @@
  * ============================================================================
  */
 
+/**
+ * Toggle Sidebar Menu
+ * DSA CONCEPT: DOM Manipulation - O(1) time complexity
+ */
+function toggleMenu() {
+    const sidebar = document.getElementById('sidebarMenu');
+    const overlay = document.getElementById('sidebarOverlay');
+    
+    sidebar.classList.toggle('active');
+    overlay.classList.toggle('active');
+    
+    // Prevent body scroll when menu is open
+    if (sidebar.classList.contains('active')) {
+        document.body.style.overflow = 'hidden';
+    } else {
+        document.body.style.overflow = '';
+    }
+}
+
 // NullFake-style URL Analysis functionality
 document.addEventListener('DOMContentLoaded', function() {
     console.log('🚀 NullFake analysis script loaded');
