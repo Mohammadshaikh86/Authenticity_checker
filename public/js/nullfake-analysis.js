@@ -1,24 +1,3 @@
-/**
- * ============================================================================
- * REVIEWAUTH - AI-POWERED REVIEW AUTHENTICITY ANALYZER
- * ============================================================================
- * 
- * DATA STRUCTURES USED:
- * 1. Arrays - Store collections of reviews, insights, recommendations
- * 2. Objects - Store structured data (product info, analysis results)
- * 3. Hash Maps (JavaScript Objects) - Fast O(1) lookup for configurations
- * 4. Queue - Event queue for asynchronous operations
- * 5. Stack - Call stack for function execution
- * 
- * ALGORITHMS USED:
- * 1. Array Iteration (forEach, map, filter) - O(n) time complexity
- * 2. Sorting algorithms for review ordering
- * 3. Search algorithms for filtering reviews
- * 4. String manipulation algorithms
- * 5. Statistical calculations (mean, percentages)
- * 
- * ============================================================================
- */
 
 /**
  * Toggle Sidebar Menu

@@ -1,27 +1,4 @@
-/**
- * Firebase Configuration and Initialization
- * 
- * DSA CONCEPTS:
- * 1. Singleton Pattern - Firebase app instance
- * 2. Configuration Object - Hash map with API keys
- * 3. Module Initialization - One-time setup
- * 
- * Time Complexity: O(1) for initialization
- * Space Complexity: O(1) for config storage
- */
 
-/**
- * Firebase Configuration
- * Contains API keys and project identifiers for Firebase services
- * 
- * DSA CONCEPT: Configuration Object (Hash Map)
- * Key-value pairs for O(1) access to configuration values
- * 
- * Services enabled:
- * - Authentication (auth)
- * - Cloud Firestore (database)
- * - Cloud Storage (file storage)
- */
 const firebaseConfig = {
     apiKey: "AIzaSyBHgsLDTIiDkaMYMbNLIqVEaJfVcBNM3gU",
     authDomain: "authenticity-6f647.firebaseapp.com",

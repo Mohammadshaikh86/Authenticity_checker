@@ -1,13 +1,3 @@
-/**
- * My Analyses Dashboard
- * Displays all saved analyses from Firestore
- * 
- * DSA CONCEPTS:
- * 1. AVL Tree - Self-balancing BST for O(log n) search
- * 2. Sliding Window - O(n) pattern matching
- * 3. Advanced filtering with multiple data structures
- * 4. Hash map for quick lookups
- */
 
 // Global state
 let allAnalyses = [];

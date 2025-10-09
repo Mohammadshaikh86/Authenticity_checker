@@ -1,37 +1,6 @@
-/**
- * Authentication Check Module with Firebase
- * Protects pages that require user to be logged in
- * 
- * DSA CONCEPTS:
- * 1. Observer Pattern - Firebase auth state listener
- * 2. Async State Check - onAuthStateChanged callback
- * 3. Guard Clause Pattern - Early return if not authenticated
- * 4. Promise-Based Flow - Firebase returns promises
- * 
- * Time Complexity: O(1) for auth check
- * Space Complexity: O(1)
- */
 
-/**
- * Check authentication state and protect page
- * Uses Firebase onAuthStateChanged for real-time auth monitoring
- * 
- * DSA CONCEPT: Observer Pattern with Firebase
- * Firebase notifies when authentication state changes
- * More reliable than checking localStorage
- * 
- * Time Complexity: O(1) to set up listener
- * Space Complexity: O(1)
- */
 (function() {
-    /**
-     * DSA CONCEPT: Immediately Invoked Function Expression (IIFE)
-     * Creates private scope and executes immediately
-     * Runs before page content loads (in <head>)
-     * 
-     * Time Complexity: O(1) to invoke
-     */
-    
+
     console.log('🔒 Checking Firebase authentication...');
     
     /**
@@ -40,21 +9,7 @@
      */
     const auth = getAuth();
     
-    /**
-     * DSA CONCEPT: Async Auth State Observer
-     * Firebase onAuthStateChanged listens for auth changes
-     * Triggers callback when:
-     * - User logs in
-     * - User logs out
-     * - Page refreshes
-     * - Token refreshes
-     * 
-     * This is more reliable than checking localStorage
-     * because Firebase maintains server-side session state
-     * 
-     * Time Complexity: O(1) to register listener
-     * Callback Time: O(1) when triggered
-     */
+
     auth.onAuthStateChanged((user) => {
         /**
          * DSA CONCEPT: Guard Clause (Early Return)
